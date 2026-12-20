@@ -21,6 +21,10 @@ function normalizeTitle(title) {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+function escapeLike(value) {
+  return value.replace(/[\\%_]/g, '\\$&');
+}
+
 
 app.use(express.json())
 
@@ -89,9 +93,22 @@ app.get('/health', (req, res) => {
 //     res.json(note)
 // })
 
+// app.get('/notes', (req, res) => {
+//   const rows = db.prepare('SELECT id, title FROM notes ORDER BY id ASC').all();
+//   res.json(rows);
+// });
 app.get('/notes', (req, res) => {
-  const rows = db.prepare('SELECT id, title FROM notes ORDER BY id ASC').all();
-  res.json(rows);
+  const rawQuery = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+  if (rawQuery.length > 0) {
+    const notes = db
+      .prepare('SELECT id, title FROM notes WHERE title LIKE ? ESCAPE \'\\\' ORDER BY id ASC')
+      .all(`%${escapeLike(rawQuery)}%`);
+    return res.json(notes);
+  }
+
+  const notes = db.prepare('SELECT id, title FROM notes ORDER BY id ASC').all();
+  res.json(notes);
 });
 
 app.get('/notes/:id', (req, res) => {
