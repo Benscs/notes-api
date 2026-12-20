@@ -31,6 +31,29 @@ app.post('/notes', (req, res) => {
     res.status(201).json(newNote) // 201 => created 
 })
 
+// fetch a single note 
+app.get('/notes/:id', (req, res) => { 
+    const id = Number(req.params.id)
+    const note = notes.find((n) => n.id === id ) 
+
+    if (!note) {
+        return res.status(404).json({error : 'not not found'})
+    }
+
+    res.json(note)
+})
+
+app.delete('/notes/:id', (req, res) => {
+    const id = Number(req.params.id)
+    const index = notes.findIndex((n) => n.id === id )
+
+    if (index === -1){
+        return res.status(404).json({error: 'note 20 not found'})
+    }
+    const [deleteNote] = notes.splice(index, 1)
+    res.json({deleted : deleteNote})
+})
+
 app.listen(PORT, () => {
     console.log(`server running on http://localhost:${PORT}`)
 })
