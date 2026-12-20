@@ -3,6 +3,24 @@ const db = require('./db');
 const app = express() 
 const PORT = 3000
 
+function parseNoteId(rawId) {
+  if (!/^\d+$/.test(rawId)) {
+    return null;
+  }
+
+  const id = Number(rawId);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+function normalizeTitle(title) {
+  if (typeof title !== 'string') {
+    return null;
+  }
+
+  const trimmed = title.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 
 app.use(express.json())
 
@@ -77,7 +95,10 @@ app.get('/notes', (req, res) => {
 });
 
 app.get('/notes/:id', (req, res) => {
-  const id = Number(req.params.id);
+  const id = parseNoteId(req.params.id) //Number(req.params.id);
+  if (!id) {
+    return res.status(400).json({ error: 'invalid note id' });
+  }
   const note = db.prepare('SELECT id, title FROM notes WHERE id = ?').get(id);
 
   if (!note) {
@@ -88,7 +109,7 @@ app.get('/notes/:id', (req, res) => {
 });
 
 app.post('/notes', (req, res) => {
-  const { title } = req.body;
+  const title  = normalizeTitle(req.body?.title) //req.body;
 
   if (!title) {
     return res.status(400).json({ error: 'title is required' });
@@ -103,8 +124,11 @@ app.post('/notes', (req, res) => {
 });
 
 app.put('/notes/:id', (req, res) => {
-  const id = Number(req.params.id);
-  const { title } = req.body;
+  const id = parseNoteId(req.params.id) //Number(req.params.id);
+  if (!id) {
+    return res.status(400).json({ error: 'invalid note id' });
+  }
+  const { title } = normalizeTitle(req.body?.title) //req.body;
 
   if (!title) {
     return res.status(400).json({ error: 'title is required' });
@@ -126,7 +150,10 @@ app.put('/notes/:id', (req, res) => {
 });
 
 app.delete('/notes/:id', (req, res) => {
-  const id = Number(req.params.id);
+  const id = parseNoteId(req.params.id) //Number(req.params.id);
+  if (!id) {
+    return res.status(400).json({ error: 'invalid note id' });
+  }
   const note = db.prepare('SELECT id, title FROM notes WHERE id = ?').get(id);
 
   if (!note) {
