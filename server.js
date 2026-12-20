@@ -12,12 +12,12 @@ let notes = [
 app.get('/health', (req, res) => {
     res.json( {status : 'ok'})
 })
-
+// GET => READ 
 app.get('/notes', (req, res) => {
     res.json(notes)
 })
-
-app.post('/notes', (req, res) => {
+// POST CREATE
+app.post('/notes', (req, res) => {  
     const {title} = req.body
 
     if (!title) {
@@ -52,6 +52,22 @@ app.delete('/notes/:id', (req, res) => {
     }
     const [deleteNote] = notes.splice(index, 1)
     res.json({deleted : deleteNote})
+})
+
+app.put('/notes/:id', (req,res) => {
+    const id = Number(req.params.id)
+    const {title} = req.body
+
+    if(!title){
+        return res.status(400).json({error: 'title is required'})
+    }
+    const note = notes.find((n) => n.id === id)
+
+    if(!note){
+        return res.status(404).json({error: 'note not found'})
+    }
+    note.title = title
+    res.json(note)
 })
 
 app.listen(PORT, () => {
