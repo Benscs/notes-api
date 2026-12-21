@@ -179,6 +179,16 @@ app.delete('/notes/:id', (req, res) => {
   db.prepare('DELETE FROM notes WHERE id = ?').run(id);
   res.json({ deleted: note });
 });
+
+app.use((err, req, res , next) => {
+    if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+        return res.status(400).json({ error: 'invalid JSON body'})
+    }
+
+    console.error(err)
+    res.status(500).json({ error: 'internal server error'})
+})
+
 // get() runs for SELECT and run() runs for INSERT UPDATE DELETE 
 app.listen(PORT, () => {
     console.log(`server running on http://localhost:${PORT}`)
